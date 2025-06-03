@@ -1,4 +1,4 @@
-Bug reports and pull requests are welcome on GitHub at [https://github.com/freshly/flow](https://github.com/freshly/flow).
+Bug reports and pull requests are welcome on GitHub at [https://github.com/yoniamir/flow](https://github.com/yoniamir/flow).
 
 ### Development
 

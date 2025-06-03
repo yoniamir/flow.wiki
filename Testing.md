@@ -2,28 +2,32 @@ If you plan on writing `RSpec` tests `Flow` comes packaged with some custom matc
 
 ### Testing Setup
 
+Flow is designed to be easily testable. Each component (Flows, Operations, and States) can be tested in isolation.
+
+Flow works best with [shoulda-matchers](https://github.com/thoughtbot/shoulda-matchers) and standard RSpec testing practices.
+
+### Required Dependencies
+
+Add these gems to your `Gemfile` for comprehensive testing:
+
+```ruby
+group :test do
+  gem 'rspec-rails'
+  gem 'shoulda-matchers'
+  gem 'factory_bot_rails' # optional but recommended
+end
+```
+
 Add the following to your `spec/rails_helper.rb` file:
 
 ```ruby
 require "flow/spec_helper"
 ```
 
-Flow works best with [shoulda-matchers](https://github.com/thoughtbot/shoulda-matchers) and [rspice](https://github.com/Freshly/spicerack/tree/develop/rspice).
-
-Add those to the `development` and `test` group of your Gemfile:
-
-```ruby
-group :development, :test do 
-  gem "shoulda-matchers", git: "https://github.com/thoughtbot/shoulda-matchers.git", branch: "rails-5"
-  gem "rspice"
-end
-```
-
 Then run `bundle install` and add the following into `spec/rails_helper.rb`:
 
 ```ruby
 require "rspec/rails"
-require "rspice"
 require "flow/spec_helper"
 
 # Configuration for the shoulda-matchers gem
@@ -37,38 +41,38 @@ end
 
 This will allow you to use the following custom matchers:
 
-- 
+-
 [define_argument](lib/flow/custom_matchers/define_argument.rb) tests usage of `ApplicationState.argument`
 
-- 
+-
 [define_attribute](lib/flow/custom_matchers/define_attribute.rb) tests usage of `ApplicationState.attribute`
 
-- 
+-
 [define_failure](lib/flow/custom_matchers/define_failure.rb) tests usage of `ApplicationOperation.failure`
 
-- 
+-
 [define_option](lib/flow/custom_matchers/define_option.rb) tests usage of `ApplicationState.option`
 
-- 
+-
 [define_output](lib/flow/custom_matchers/define_output.rb) tests usage of `ApplicationState.output`
 
-- 
+-
 [handle_error](lib/flow/custom_matchers/handle_error.rb) tests usage of `ApplicationOperation.handle_error`
 
-- 
+-
 [use_operations](lib/flow/custom_matchers/use_operations.rb) tests usage of `ApplicationFlow.operations`
 
-- 
+-
 [wrap_in_transaction](lib/flow/custom_matchers/wrap_in_transaction.rb) tests usage of `.wrap_in_transaction` for `ApplicationFlow` or `ApplicationOperation`
 
-- 
+-
 [have_on_state](lib/flow/custom_matchers/have_on_state.rb) tests for data on State after a `ApplicationFlow` or `ApplicationOperation` has been run
-- 
+-
 [access_state](lib/flow/custom_matchers/access_state.rb) tests usage of `ApplicationOperation.state_accessor` (or use of both `state_(reader|writer)`)
-- 
+-
 [read_state](lib/flow/custom_matchers/read_state.rb) tests usage of `ApplicationOperation.state_reader`
 
-- 
+-
 [write_state](lib/flow/custom_matchers/write_state.rb) tests usage of `ApplicationOperation.state_writer`
 
 ### Testing Flows
@@ -93,10 +97,10 @@ RSpec.describe FooFlow, type: :flow do
 
   it { is_expected.to inherit_from ApplicationFlow }
   # it { is_expected.to use_operations ExampleOperation }
- 
+
   describe "#trigger" do
     subject(:trigger) { flow.trigger! }
- 
+
     pending "describe the effects of a successful `Flow#flux` (or delete) #{__FILE__}"
   end
 end
@@ -123,7 +127,7 @@ RSpec.describe MakeTheThingDoTheStuff, type: :operation do
     Class.new(ApplicationState) do
       # argument :foo
 
-      # output :gaz 
+      # output :gaz
     end
   end
   let(:state_input) do
@@ -138,7 +142,7 @@ RSpec.describe MakeTheThingDoTheStuff, type: :operation do
 
   describe "#execute" do
     subject(:execute) { operation.execute }
-  
+
     pending "describe `Operation#behavior` (or delete) #{__FILE__}"
   end
 end
@@ -180,11 +184,11 @@ let(:example_state_class) do
 
     output :gaz
   end
-  
+
   let(:state_input) do
     { foo: foo }
   end
-  
+
   let(:foo) { ... }
   let(:bar) { nil }
 end
@@ -247,31 +251,4 @@ RSpec.describe FooState, type: :state do
 end
 ```
 
-💡 **Reminder**: You need to install `shoulda-matchers` to use things like `.to validate_presence_of ...`, `rspice` for `.to inherit_from ...`, and the `flow/spec_helper.rb` for `define_argument` and the like.
-
-### Integration Testing
-
-The best integration tests are the simplest!
-
-Create a state of the universe and confirm your flow changes it.
-
-```ruby
-describe "integration test" do
-  subject(:flow) { ChangePreferencesFlow.trigger(user: user, favorite_food: new_favorite_food) }
-  
-  let(:user) { create :user, favorite_food: original_favorite_food }
-  let(:original_favorite_food) { Faker::Lorem.unique.word }
-  let(:new_favorite_food) { Faker::Lorem.unique.word }
-  
-  it "changes User#favorite_food" do
-    expect { flow }.
-      to change { user.favorite_food }.
-      from(original_favorite_food).
-      to(new_favorite_food)
-  end
-end
-```
-
-💡 *Note*: It's considered a best practice to put your integration test in the same file as the unit test.
-
-And always remember: **Good integration tests don't use mocking**!
+💡 **Reminder**: You need to install `shoulda-matchers` to use things like `.to validate_presence_of ...`, and the `flow/spec_helper.rb` for `

@@ -66,12 +66,48 @@ class ExampleOperation < ApplicationOperation
 end
 
 operation = ExampleOperation.new(OpenStruct.new(first_name: "Eric"))
-operation.execute 
+operation.execute
 # Hello, Eric
 operation.executed? # => true
 ```
 
-⚠️ **Deprecation Warning**: Direct state access in Operations is being removed. [Learn more](https://github.com/Freshly/flow/blob/develop/DEPRECATION_NOTICE.md)
+## Accessors
+
+Operations have access to an wide array of helpful methods.
+
+### Inputs and Outputs
+
+Operations can access state data with the `state` method, which returns the State of the flow.
+
+```ruby
+class ChargeFlow < ApplicationFlow
+  operations CreateCharge,
+             SubmitCharge
+end
+
+class CreateCharge < ApplicationOperation
+  def execute
+    charge = Charge.create!(user: state.user, amount: state.order.total)
+    state.output.charge = charge
+  end
+end
+```
+
+### State
+
+⚠️ **Note**: Direct state access in Operations should be used carefully and is generally discouraged in favor of explicit input/output handling.
+
+Operations can access:
+- `state.input` - Input data passed to the flow
+- `state.output` - Output data from previous operations
+- `state` - Direct state access (use sparingly)
+
+### Best Practices
+
+- Prefer explicit input/output over direct state access
+- Keep operations focused on a single responsibility
+- Use descriptive operation names that express intent
+- Handle errors gracefully within operations
 
 #### Accessors
 
@@ -99,7 +135,7 @@ The following are considered best practices for working with state accessors:
 # Bad, don't do it this way:
 class BadOperation < ApplicationOperation
   state_reader :foo
-  
+
   def behavior
     foo << :more_dataz
   end
@@ -108,7 +144,7 @@ end
 # Good, do it this way:
 class GoodOperation < ApplicationOperation
   state_reader :foo
-  
+
   def behavior
     SomeThirdParty.do_a_thing if foo == :foo
   end
@@ -122,7 +158,7 @@ end
 ```ruby
 class ExampleOperation < ApplicationOperation
   state_writer :foo
-  
+
   def behavior
     state.foo = :foo
   end
@@ -146,7 +182,7 @@ end
 class BadOperation < ApplicationOperation
   state_reader :foo
   state_writer :foo
-  
+
   def behavior
     state.foo = :bar if foo == :baz
   end
@@ -155,7 +191,7 @@ end
 # Good, do it this way:
 class GoodOperation < ApplicationOperation
   state_accessor :foo
-  
+
   def behavior
     state.foo = :bar if foo == :baz
   end
@@ -168,7 +204,7 @@ end
 # Bad, don't do it this way:
 class BadOperation < ApplicationOperation
   state_reader :foo
-  
+
   def behavior
     foo << :more_dataz
   end
@@ -177,7 +213,7 @@ end
 # Good, do it this way:
 class GoodOperation < ApplicationOperation
   state_accessor :foo
-  
+
   def behavior
     foo << :more_dataz
   end
