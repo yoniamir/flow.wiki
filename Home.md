@@ -1,81 +1,69 @@
-# Welcome to the Flow Wiki
+# Flow Framework
 
-**Flow** is a powerful Ruby on Rails gem that provides a [SOLID](https://en.wikipedia.org/wiki/SOLID) implementation of the [Command Pattern](https://en.wikipedia.org/wiki/Command_pattern). It helps you write modular, reusable, and maintainable business logic by encapsulating your application's operations into organized, testable objects.
+![Flow Basics](flow.png)
 
-## 🚀 Quick Start
+Flow is a business logic framework that encourages the separation of business logic into Operations and Flows. Operations are responsible for performing individual tasks while Flows orchestrate operations together.
 
-If you're new to Flow, start with the [Getting Started](Getting-Started) guide to install the gem and create your first Flow.
+## Table of Contents
 
-## 📚 Documentation Guide
+### Core Concepts
+- **[Getting Started](Getting-Started)** - Installation and basic setup instructions
+- **[Flows](Flows)** - Orchestrate operations and manage business logic flow
+- **[Operations](Operations)** - Individual business logic components with accessors
+- **[States](States)** - Manage input, output, and derivative data with validations
 
-This wiki is organized to take you from beginner to advanced usage. **We recommend reading the documentation in this order:**
+### Advanced Features
+- **[Errors](Errors)** - Exception handling, failures, and callback events
+- **[Transactions](Transactions)** - Wrap flows and operations in database transactions
+- **[Statuses](Statuses)** - Track and manage operation status codes
+- **[Inheritance](Inheritance)** - Extend and customize flows and operations
 
-### 🎯 Core Concepts (Start Here)
-| Page | Description | Why Read This |
-|------|-------------|---------------|
-| **[Getting Started](Getting-Started)** | Installation, setup, and your first Flow | Essential first step - get Flow running in your project |
-| **[Flows](Flows)** | Understanding Flows - the main orchestration objects | Core concept - learn how Flows coordinate operations |
-| **[Operations](Operations)** | Building Operations - the individual business logic units | Core concept - where your actual business logic lives |
-| **[States](States)** | Managing State - data flow between operations | Core concept - how data moves through your Flow |
+### Development & Testing
+- **[Testing](Testing)** - Comprehensive testing setup for flows, operations, and states
+- **[Utilities](Utilities)** - Callbacks, memoization, and logging utilities
 
-### 🛠️ Advanced Features
-| Page | Description | When to Read |
-|------|-------------|--------------|
-| **[Errors](Errors)** | Error handling, exceptions, and failure management | After basics - essential for production code |
-| **[Transactions](Transactions)** | Database transactions and rollback strategies | When you need data consistency |
-| **[Statuses](Statuses)** | Status management and flow control | For complex workflows with multiple states |
+### Advanced Topics
+- **[Contributing](Contributing)** - Development guidelines and contribution process
 
-### 🧪 Development & Testing
-| Page | Description | When to Read |
-|------|-------------|--------------|
-| **[Testing](Testing)** | How to test Flows, Operations, and States | Essential for any production usage |
-| **[Utilities](Utilities)** | Helper methods, callbacks, memoization, and logging | When you need advanced features |
+## Key Benefits
 
-### 🏗️ Advanced Topics
-| Page | Description | When to Read |
-|------|-------------|--------------|
-| **[Inheritance](Inheritance)** | Inheritance patterns and code reuse | For complex applications with shared logic |
-| **[Contributing](Contributing)** | How to contribute to the Flow gem | If you want to help improve Flow |
+**🏗️ Structure** - Separates business logic from controllers and models
+**🔄 Reusability** - Operations can be shared across multiple flows
+**🧪 Testability** - Each operation and flow can be tested in isolation
+**📊 Transparency** - Clear visibility into business process execution
+**⚡ Performance** - Built-in memoization and optimization features
 
-## 🎯 What You'll Learn
+## Quick Reference
 
-By following this guide, you'll master:
+```ruby
+# Define an operation
+class CreateUser < FlowBase
+  state :name, :email
 
-- **Organizing Business Logic**: Move complex operations out of controllers and models
-- **Building Reusable Components**: Create operations that can be shared across your application
-- **Managing Data Flow**: Handle input, output, and state transformations cleanly
-- **Error Handling**: Implement robust error handling and recovery strategies
-- **Testing Strategies**: Write comprehensive tests for your business logic
-- **Advanced Patterns**: Use inheritance, transactions, and utilities effectively
+  def execute
+    User.create!(name: name, email: email)
+  end
+end
 
-## 💡 Key Benefits of Flow
+# Use in a flow
+class UserRegistrationFlow < FlowBase
+  state :user_params
 
-- **🏗️ Modular Architecture**: Break complex business logic into manageable pieces
-- **🔄 Reusability**: Share operations across different parts of your application
-- **🧪 Testability**: Easy to unit test individual operations and integration test flows
-- **📖 Readability**: Self-documenting code that clearly expresses business intent
-- **🛡️ Reliability**: Built-in error handling and transaction support
-- **⚡ Performance**: Efficient execution with optional memoization and caching
+  def execute
+    run CreateUser, user_params
+    run SendWelcomeEmail, email: state.user.email
+  end
+end
+```
 
-## 🤝 Getting Help
+## Getting Started
 
-- **Start with [Getting Started](Getting-Started)** if you're new to Flow
-- **Check [Testing](Testing)** for examples of how Flow should be used
-- **Review [Errors](Errors)** if you're having issues with error handling
-- **Look at [Operations](Operations)** for detailed examples of business logic
-
-## 📖 Quick Reference
-
-### Essential Classes
-- **Flow**: Orchestrates a sequence of operations
-- **Operation**: Contains individual business logic
-- **State**: Manages data flow between operations
-
-### Key Methods
-- `Flow.trigger(...)` - Execute a flow with initial data
-- `Operation#execute` - Run an individual operation
-- `State#input`, `State#output` - Manage data flow
+1. **[Install](Getting-Started#installation)** - Add to your Gemfile and configure
+2. **[Learn Flows](Flows)** - Understand how to orchestrate business logic
+3. **[Create Operations](Operations)** - Build reusable business logic components
+4. **[Manage State](States)** - Handle data flow and validation
+5. **[Add Testing](Testing)** - Set up comprehensive test coverage
 
 ---
 
-**Ready to get started?** Head over to [Getting Started](Getting-Started) to install Flow and create your first business logic workflow!
+*Ready to build better business logic? Start with the [Getting Started](Getting-Started) guide!*
