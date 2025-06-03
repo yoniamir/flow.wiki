@@ -1,3 +1,5 @@
+![Flow Transactions](transaction.png)
+
 Flow features a callback driven approach to wrap business logic within database transaction.
 
 Both **Flows** and **Operations** can be wrapped with a transaction.
@@ -9,7 +11,7 @@ Flows where no operation should be persisted unless all are successful should us
 ```ruby
 class ExampleFlow < ApplicationFlow
   wrap_in_transaction
-  
+
   operations OperationOne, OperationTwo, OperationThree
 end
 ```
@@ -21,7 +23,7 @@ Operations which modify several persisted objects together should use a transact
 ```ruby
 class OperationTwo < ApplicationFlow
   wrap_in_transaction
- 
+
   def behavior
     # do a thing
   end

@@ -1,13 +1,4 @@
-- 
-[Errors](Errors)
-
-[Exceptions](Errors)
-[Failures](Errors)
-[Callback Events](Errors)
-
-- [Exceptions](Errors)
-- [Failures](Errors)
-- [Callback Events](Errors)
+![Flow Errors](error.png)
 
 When `#execute` is unsuccessful, expected problems are **failures** and unexpected problems are **Exceptions**.
 
@@ -22,7 +13,6 @@ Errors handling can be either either **proactive** or **reactive**; ideally all 
 When an exception is raised during during execution, but a handler can rescue, it causes a failure instead.
 
 Otherwise, an unhandled exception will raise through both the Operation and Flow.
-`
 
 ```ruby
 class ExampleState < ApplicationState
@@ -31,7 +21,7 @@ end
 
 class ExampleOperation < ApplicationOperation
   handle_error RuntimeError
-  
+
   def behavior
     raise (state.number % 2 == 0 ? StandardError : RuntimeError)
   end
@@ -58,7 +48,7 @@ If no problem is specified explicitly, a demodulized underscored version of the 
 class ExampleOperation < ApplicationOperation
   handle_error RuntimeError, problem: :something_bad_happened
   handle_error ActiveRecord::RecordInvalid
-  
+
   def behavior
     raise (state.number % 2 == 0 ? ActiveRecord::RecordInvalid : RuntimeError)
   end
@@ -81,13 +71,13 @@ class ExampleOperation < ApplicationOperation
   handle_error ActiveRecord::RecordInvalid do
     # Do something here
   end
-  
+
   def behavior
     raise (state.number % 2 == 0 ? ActiveRecord::RecordInvalid : RuntimeError)
   end
-  
+
   private
-  
+
   def handle_some_error
     # Do something different here
   end
@@ -133,7 +123,7 @@ class PassBottlesAround < ApplicationOperation
   def behavior
     if state.number_to_take_down >= 4
       disappointment_level = state.number_to_take_down >= 10 ? :wow_very_disappoint : :am_disappoint
-      too_generous_failure!(disappointment_level: disappointment_level) 
+      too_generous_failure!(disappointment_level: disappointment_level)
     end
   end
 end
@@ -155,11 +145,11 @@ You can also specify `if:` / `unless:` options to proactively trigger failures a
 class PassBottlesAround < ApplicationOperation
  failure :too_dangerous, if: -> { state.bottle_of == "tequila" }
  failure :not_dangerous_enough, unless: :drink_dangerous?
- 
+
  private
- 
+
  def drink_dangerous?
-   %[water juice soda].exclude? state.bottle_of 
+   %[water juice soda].exclude? state.bottle_of
  end
 end
 ```
@@ -173,7 +163,7 @@ This works for explictly defined failures:
 ```ruby
 class OperationOne < ApplicationOperation
   failure :too_greedy
-  
+
   on_too_greedy_failure do
     SlackClient.send_message(:engineering, "Someones trying to give away too much stuff!")
   end
@@ -185,7 +175,7 @@ As well as manually handled errors (using the demodulized underscored name of th
 ```ruby
 class OperationTwo < ApplicationOperation
   handle_error ActiveRecord::RecordInvalid
-  
+
   on_record_invalid_failure do
     Redis.incr("operation_two:invalid_records")
   end
@@ -197,9 +187,12 @@ You can also listen for any problems using the generic failure event:
 ```ruby
 class OperationThree < ApplicationOperation
   handle_error RuntimeError
-  
+
   on_failure do
     EngineeringMailer.on_runtime_error(self.class.name)
   end
 end
 ```
+```
+
+</rewritten_file>
