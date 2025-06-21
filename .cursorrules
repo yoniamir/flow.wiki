@@ -1,0 +1,40 @@
+# Flow Gem Conventions
+
+When working with Flow gem code, follow these naming and structural conventions:
+
+## Directory Structure
+- Create dedicated directory: `app/flows/flow_name/`
+- All flow files in same directory: `flow.rb`, `state.rb`, operations
+- Use snake_case for directory names, PascalCase for modules
+
+## Naming
+- Flows: Use `module FlowName; class Flow < ApplicationFlow`
+- Operations: Do NOT use `Operation` suffix; name them what they do (e.g., `SyncUsersInBatches`)
+- States: Use `module FlowName; class State < ApplicationState`
+- Triggering: `FlowName::Flow.trigger(args)`
+
+## Structure
+- Module-scoped flows: `module SyncSubscriptionStatus; class Flow`
+- Operations in same module: `module SyncSubscriptionStatus; class SyncUsersInBatches`
+- Operations use state accessors: `state_reader :foo`, `state_writer :bar`, `state_accessor :baz`
+- States define: `argument :required_field`, `option :optional_field`, `output :generated_field`
+
+## Error Handling
+- Use `failure :failure_name` for expected problems
+- Call `failure_name_failure!` to trigger failures
+- Use `handle_error ExceptionClass` for unexpected problems
+
+## Testing
+- Include `require "flow/spec_helper"` in rails_helper.rb
+- Use Flow-specific matchers like `use_operations`, `read_state`, `write_state`
+- Test operations with minimal example states
+
+## Key Patterns
+- Operations execute sequentially in flows
+- State must be valid before operations execute
+- Use transactions when all operations must succeed together
+- Test flows with integration tests, operations with unit tests
+
+## For Detailed Help
+- See `flow-gem-docs.md` for comprehensive documentation, examples, and troubleshooting
+- Reference this file when you need detailed patterns, error handling, or testing guidance
