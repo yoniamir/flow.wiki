@@ -138,6 +138,40 @@ end
 - `state_writer :bar` - Writes to output fields, use `state.bar = value`
 - `state_accessor :baz` - Both reads and writes, preferred over separate reader/writer
 
+**⚠️ IMPORTANT: Avoid Deprecated Direct State Access**
+
+**❌ OLD WAY (causes deprecation warnings):**
+```ruby
+class BadOperation < ApplicationOperation
+  def behavior
+    # Reading from state - DEPRECATED
+    if state.user_id
+      # Writing to state - DEPRECATED
+      state.token = generate_token(state.user_id)
+    end
+  end
+end
+```
+
+**✅ NEW WAY (proper approach):**
+```ruby
+class GoodOperation < ApplicationOperation
+  # Declare what you read from state
+  state_reader :user_id
+
+  # Declare what you write to state
+  state_writer :token
+
+  def behavior
+    # No 'state.' prefix for reading
+    if user_id
+      # Keep 'state.' prefix for writing
+      state.token = generate_token(user_id)
+    end
+  end
+end
+```
+
 **Standalone Usage**:
 ```ruby
 operation = ExampleOperation.new(OpenStruct.new(first_name: "Eric"))
@@ -496,7 +530,7 @@ end
 **Operations**:
 - Name operations by what they do, not with 'Operation' suffix
 - Place operations in the same module as their flow
-- Use state accessors to declare input/output explicitly
+- Use state accessors to declare input/output explicitly (avoid deprecated direct state access)
 - Prefer state_accessor over separate reader/writer when both needed
 - Handle expected failures gracefully with failure definitions
 - Use memoization for expensive computations
@@ -526,6 +560,7 @@ end
 
 **Operation Issues**:
 - **Can't access state data**: Declare state_reader/state_writer/state_accessor
+- **Deprecation warnings**: Stop using direct state access, use state accessors instead
 - **State validation errors**: Ensure state is valid before operation execution
 - **Operation not executing**: Check for early returns or failures
 - **Failures not working**: Ensure failure is defined in operation class
